@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VerificaLinks - Windows XP Adware Survival</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="../css/index.css">
+</head>
+<body class="h-screen w-screen relative select-none text-slate-900 flex flex-col justify-between overflow-hidden xp-bliss-bg">
+
+  <!-- Danger Flashing Background Overlay -->
+  <div id="dangerOverlay" class="absolute inset-0 pointer-events-none z-0"></div>
+
+  <!-- CANVAS APENAS PARA MIRA DO CURSOR (SEM RASTRO) -->
+  <canvas id="cursorCanvas" class="fixed inset-0 z-[2147483647] pointer-events-none w-full h-full"></canvas>
+
+  <!-- HEADER BARRA SUPERIOR ESTILO WINDOWS XP -->
+  <header id="gameHUD" class="relative z-30 xp-header-bar p-2 px-4 flex flex-wrap items-center justify-between gap-3 shadow-md">
+    
+    <!-- BRAND TITLE -->
+    <div class="flex items-center gap-2">
+      <div class="w-6 h-6 rounded bg-blue-700 border border-white/50 flex items-center justify-center text-white text-xs font-bold">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h1 class="font-bold text-sm text-white tracking-wide font-sans drop-shadow">VerificaLinks OS - Windows XP</h1>
+    </div>
+
+    <!-- BARRA DO CHEFÃO HYDRA (EXIBIDA APENAS NA LUTA) -->
+    <div id="bossHUDBar" class="hidden flex-1 max-w-md bg-[#ece9d8] p-1.5 rounded border-2 border-[#0058e6] shadow flex flex-col gap-1 mx-2 text-xs font-sans">
+      <div class="flex justify-between items-center font-bold text-blue-900">
+        <span id="bossNameTxt" class="flex items-center gap-1 text-red-700">
+          🐉 CHEFÃO VÍRUS HYDRA
+        </span>
+        <span id="bossTimerTxt" class="text-xs bg-red-600 text-white px-2 py-0.5 rounded font-mono font-bold">20.0s</span>
+      </div>
+      <div class="w-full h-3 bg-[#d8d4c0] rounded-sm overflow-hidden border border-[#999] p-[1px]">
+        <div id="bossHealthBar" class="h-full w-100% bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-150"></div>
+      </div>
+    </div>
+
+    <!-- HUD COUNTERS (INFORMAÇÕES DE JOGO) -->
+    <div class="flex items-center gap-3 font-sans text-xs flex-wrap">
+      <div class="xp-stat-box px-2.5 py-1 font-bold text-slate-800 flex items-center gap-1.5">
+        <i class="fa-solid fa-user text-blue-700"></i>
+        <span id="hudNickname">CyberAgent</span>
+      </div>
+
+      <div id="hudLevelBadge" class="xp-stat-box px-2.5 py-1 font-bold text-blue-900">
+        <span id="hudLevel">LVL 1</span>
+      </div>
+
+      <div class="xp-stat-box px-2.5 py-1 text-slate-800 font-bold">
+        <span class="text-slate-500 text-[10px] mr-1">SCORE:</span>
+        <span id="hudScore" class="text-blue-800 font-bold">0</span>
+      </div>
+
+      <div class="xp-stat-box px-2.5 py-1 text-slate-800 font-bold">
+        <span class="text-slate-500 text-[10px] mr-1">TEMPO:</span>
+        <span id="hudTime" class="text-emerald-700 font-bold">00:00</span>
+      </div>
+    </div>
+
+    <!-- CONTROLES -->
+    <div class="flex items-center gap-1.5">
+      <button id="btnHome" onclick="openHomeConfirmModal()" class="xp-button xp-toolbar-btn font-bold text-xs px-2 py-1 text-red-900" title="Voltar ao menu" aria-label="Voltar ao menu">
+        <i class="fa-solid fa-house"></i><span class="hidden sm:inline">Menu</span>
+      </button>
+
+      <button id="btnAudioToggle" onclick="toggleAudio()" class="xp-button xp-toolbar-btn font-bold text-xs px-2 py-1" title="Ligar/desligar o som" aria-label="Ligar ou desligar o som">
+        <i id="audioIcon" class="fa-solid fa-volume-high text-blue-700"></i><span class="hidden sm:inline">Som</span>
+      </button>
+
+      <button id="btnPause" onclick="togglePause()" class="xp-button xp-toolbar-btn font-bold text-xs px-2 py-1" title="Pausar" aria-label="Pausar">
+        <i id="pauseIcon" class="fa-solid fa-pause text-amber-600"></i><span id="pauseLabel" class="hidden sm:inline">Pausar</span>
+      </button>
+
+      <button id="btnRestart" onclick="restartGame()" class="xp-button xp-toolbar-btn font-bold text-xs px-2 py-1" title="Reiniciar partida" aria-label="Reiniciar partida">
+        <i class="fa-solid fa-rotate-right text-red-600"></i><span class="hidden sm:inline">Reiniciar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- BARRA DE INFECÇÃO FLUTUANTE CENTRALIZADA ABAIXO DO MENU -->
+  <div id="infectionBarContainer" class="relative z-30 mx-auto mt-2 w-full max-w-md px-4 pointer-events-none">
+    <div class="xp-window-box p-1.5 shadow-xl flex flex-col gap-1 pointer-events-auto">
+      <div class="flex justify-between items-center text-[11px] font-bold font-sans text-slate-800 px-1">
+        <span class="flex items-center gap-1 text-red-700">
+          <i class="fa-solid fa-triangle-exclamation animate-pulse"></i> Taxa de Infecção do Sistema
+        </span>
+        <span id="hudInfectionPercent" class="font-bold text-xs text-slate-900">0%</span>
+      </div>
+      <div class="w-full h-3.5 bg-[#d8d4c0] rounded-sm overflow-hidden border border-[#999] p-[1px] relative">
+        <div id="hudInfectionBar" class="h-full w-0% xp-infection-bar-green"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA DE JOGO -->
+  <main id="playArea" class="relative flex-1 w-full h-full overflow-hidden">
+    <!-- Notice de feedback flutuante -->
+    <div id="floatingNotice" class="absolute top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-300 xp-window-box px-4 py-2 shadow-2xl text-xs font-bold text-blue-900">
+      Ação Concluída!
+    </div>
+  </main>
+
+  <!-- MODAL INICIAL (MENU PRINCIPAL XP) -->
+  <div id="startModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
+    <div class="xp-window-box max-w-lg w-full shadow-2xl relative flex flex-col my-auto">
+      
+      <!-- XP Window Titlebar -->
+      <div class="xp-window-titlebar">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-desktop"></i> VerificaLinks OS - Painel de Controle</span>
+        <button class="xp-close-btn" onclick="location.href='../../index.html'" title="Fechar e voltar para a escolha de modo" aria-label="Fechar e voltar para a escolha de modo">X</button>
+      </div>
+
+      <div class="p-5 flex flex-col gap-4 font-sans text-xs">
+        <div class="text-center border-b border-[#a0a0a0] pb-3">
+          <h2 class="text-xl font-bold text-blue-900 mb-1">VerificaLinks Anti-Adware</h2>
+          <p class="text-slate-700">Sobreviva à infestação e enfrente o Vírus Hydra aos 45s!</p>
+          <p class="text-red-800 mt-1.5"><i class="fa-solid fa-dragon mr-1"></i>Na luta, cada cabeça aberta infecta o sistema. Quando uma cabeça ficar <strong>vermelha</strong>, feche ela antes que morda!</p>
+        </div>
+
+        <!-- Nickname Input -->
+        <div class="flex flex-col gap-1">
+          <label for="inputNickname" class="font-bold text-slate-800 uppercase tracking-wider">
+            Operador do Sistema:
+          </label>
+          <input type="text" id="inputNickname" maxlength="15" value="CyberAgent" placeholder="Seu Nickname..." 
+                 class="w-full bg-white border-2 border-[#7f9db9] p-1.5 text-slate-900 font-bold focus:outline-none">
+        </div>
+
+        <!-- MENU TABS -->
+        <div class="flex border-b border-[#7f9db9] gap-1 pt-2">
+          <button id="tabBtnModes" onclick="switchMenuTab('MODES')" class="xp-button font-bold px-3 py-1 text-xs">
+            Modos de Jogo
+          </button>
+          <button id="tabBtnRecords" onclick="switchMenuTab('RECORDS')" class="xp-button font-bold px-3 py-1 text-xs opacity-75">
+            Histórico
+          </button>
+        </div>
+
+        <!-- TAB 1: GAME MODES -->
+        <div id="tabContentModes" class="flex flex-col gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div id="cardModeNormal" onclick="selectGameMode('NORMAL')" class="xp-window-box p-3 cursor-pointer hover:bg-white transition flex flex-col justify-between border-2 border-blue-600">
+              <div>
+                <h3 class="font-bold text-blue-900 text-sm">MODO NORMAL</h3>
+                <p class="text-[11px] text-slate-700 mt-1">Ritmo humano balanceado. Batalha contra o Vírus Hydra aos 45s!</p>
+              </div>
+            </div>
+
+            <div id="cardModeInfected" onclick="selectGameMode('INFECTED')" class="xp-window-box p-3 cursor-pointer hover:bg-white transition flex flex-col justify-between opacity-60">
+              <div>
+                <h3 class="font-bold text-red-700 text-sm">MODO INFECTADO ⚡</h3>
+                <p class="text-[11px] text-slate-700 mt-1">Pop-ups ultra rápidos e Hydra mais agressivo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RECORDS LOG TABLE -->
+        <div id="tabContentRecords" class="hidden flex flex-col gap-2">
+          <div class="flex justify-between items-center font-bold text-slate-700">
+            <span>HISTÓRICO RECENTE:</span>
+            <button onclick="clearScoreLog()" class="text-red-700 hover:underline cursor-pointer">Limpar</button>
+          </div>
+
+          <div class="max-h-36 overflow-y-auto border-2 border-[#7f9db9] bg-white p-1">
+            <table class="w-full text-left text-[11px]">
+              <thead class="bg-[#ece9d8] text-slate-700 border-b border-[#a0a0a0] font-bold">
+                <tr>
+                  <th class="p-1">#</th>
+                  <th class="p-1">Operador</th>
+                  <th class="p-1">Modo</th>
+                  <th class="p-1">Tempo</th>
+                  <th class="p-1 text-right">Score</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardLogTable" class="divide-y divide-slate-200 text-slate-800">
+                <!-- Preenchido Dinamicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <button onclick="startGame()" class="xp-button font-bold text-sm py-2.5 text-blue-900 w-full mt-2 cursor-pointer">
+          <i class="fa-solid fa-play mr-1"></i> INICIAR SOBREVIVÊNCIA
+        </button>
+        <a href="../../pages/index.html" class="xp-button xp-toolbar-btn justify-center font-bold text-xs py-2 text-slate-800 w-full no-underline">
+          <i class="fa-solid fa-right-left text-blue-700"></i> Trocar para o Modo Clássico
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE VITÓRIA DO CHEFÃO -->
+  <div id="bossVictoryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden">
+    <div class="xp-window-box max-w-sm w-full shadow-2xl relative flex flex-col">
+      <div class="xp-window-titlebar bg-emerald-700">
+        <span>🏆 VITÓRIA CONTRA O CHEFÃO!</span>
+        <button class="xp-close-btn" onclick="closeBossVictoryModal()">X</button>
+      </div>
+      <div class="p-4 flex flex-col gap-3 font-sans text-xs text-center">
+        <p class="text-2xl">🐉💥</p>
+        <p class="font-bold text-slate-800 text-sm">VÍRUS HYDRA DESTRUÍDO COM SUCESSO!</p>
+        <p class="text-slate-700">Você ganhou <strong>+500 Pontos</strong> de bônus e a infecção caiu <strong id="victoryHealTxt">25%</strong>! O sistema concedeu uma trégua temporária.</p>
+        <div class="flex justify-center mt-2">
+          <button onclick="closeBossVictoryModal()" class="xp-button font-bold px-6 py-1.5 text-blue-900 text-sm">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
+  <div id="homeConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs hidden">
+    <div class="xp-window-box max-w-xs w-full shadow-2xl relative flex flex-col">
+      <div class="xp-window-titlebar">
+        <span>Aviso do Sistema</span>
+        <button class="xp-close-btn" onclick="closeHomeConfirmModal()">X</button>
+      </div>
+      <div class="p-4 flex flex-col gap-3 font-sans text-xs">
+        <p class="font-bold text-slate-800">Deseja realmente retornar ao menu principal?</p>
+        <div class="flex gap-2 justify-end mt-2">
+          <button onclick="confirmReturnHome()" class="xp-button font-bold px-3 py-1 text-red-900">SIM</button>
+          <button onclick="closeHomeConfirmModal()" class="xp-button font-bold px-3 py-1">NÃO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GAME OVER -->
+  <div id="gameOverModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs hidden">
+    <div class="xp-window-box max-w-md w-full shadow-2xl relative flex flex-col">
+      <div class="xp-window-titlebar bg-red-700">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> C:\Windows\System32\Crash.exe</span>
+        <button class="xp-close-btn" onclick="returnToMenu()">X</button>
+      </div>
+      <div class="p-5 flex flex-col gap-4 font-sans text-xs">
+        <div class="flex items-center gap-3 border-b border-[#a0a0a0] pb-3">
+          <div class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center text-xl font-bold border-2 border-white shadow">
+            X
+          </div>
+          <div>
+            <h2 id="goTitleText" class="text-base font-bold text-red-700">SISTEMA INFECTADO!</h2>
+            <p id="goReasonText" class="text-slate-700">A taxa de infecção atingiu 100%.</p>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-[#7f9db9] p-3 rounded flex flex-col gap-1.5 font-sans text-xs">
+          <div class="flex justify-between"><span>OPERADOR:</span><span id="goNickname" class="font-bold text-blue-900">Agent</span></div>
+          <div class="flex justify-between"><span>MODO:</span><span id="goModePlayed" class="font-bold text-amber-700">NORMAL</span></div>
+          <div class="flex justify-between"><span>PONTUAÇÃO:</span><span id="goScore" class="font-bold text-blue-900">0</span></div>
+          <div class="flex justify-between"><span>TEMPO:</span><span id="goTime" class="font-bold text-emerald-700">00:00</span></div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="restartGame()" class="xp-button font-bold py-2 text-blue-900 flex-1">
+            <i class="fa-solid fa-rotate-right mr-1"></i> REINICIAR
+          </button>
+          <button onclick="returnToMenu()" class="xp-button font-bold py-2 px-4">
+            MENU
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../script/index.js"></script>
+</body>
+</html>

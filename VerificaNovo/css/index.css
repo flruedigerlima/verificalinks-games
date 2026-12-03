@@ -1,0 +1,157 @@
+    :root {
+      --bg-color: #030712;
+      --accent-red: #ff2a5f;
+      --accent-blue: #00f0ff;
+      --accent-purple: #a855f7;
+      --accent-yellow: #facc15;
+    }
+
+    body {
+      font-family: 'Share Tech Mono', monospace;
+      background-color: var(--bg-color);
+      color: #f8fafc;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair !important;
+    }
+
+    * {
+      cursor: crosshair !important;
+    }
+
+    /* Celular: arrastar o dedo na área de jogo não rola nem recarrega a página */
+    #playArea { touch-action: none; }
+    html, body { overscroll-behavior: none; }
+
+    .font-pixel { font-family: 'Press Start 2P', cursive; }
+    .font-code { font-family: 'Fira Code', monospace; }
+
+    /* CRT Scanline Overlay */
+    .crt-overlay {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.35) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* Screen Shake Animation */
+    @keyframes screenShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-8px, 6px); }
+      50% { transform: translate(8px, -6px); }
+      75% { transform: translate(-6px, -4px); }
+      100% { transform: translate(0, 0); }
+    }
+    .shake-active { animation: screenShake 0.1s ease-in-out infinite; }
+
+    /* Danger Flashing Background */
+    @keyframes dangerPulse {
+      0%, 100% { background-color: rgba(255, 0, 50, 0.0); }
+      50% { background-color: rgba(255, 0, 50, var(--danger-opacity, 0.35)); }
+    }
+    .danger-bg-active { animation: dangerPulse var(--danger-speed, 1s) infinite; }
+
+    /* BOSS 2: RICOCHET RED/PURPLE STROBE */
+    @keyframes boss2Strobe {
+      0% { background-color: rgba(255, 0, 80, 0.45); }
+      50% { background-color: rgba(168, 85, 247, 0.55); }
+      100% { background-color: rgba(255, 0, 80, 0.45); }
+    }
+    .boss2-strobe-active { animation: boss2Strobe 0.5s infinite alternate ease-in-out; } /* no máximo 1 flash por segundo (antes 0.2s) */
+
+    /* Neon Warning Zones */
+    .warning-red {
+      border: 4px dashed var(--accent-red);
+      box-shadow: 0 0 25px rgba(255, 42, 95, 0.7), inset 0 0 20px rgba(255, 42, 95, 0.25);
+      animation: pulseRed 0.3s infinite alternate;
+    }
+    
+    .warning-blue {
+      border: 5px dashed var(--accent-blue);
+      box-shadow: 0 0 45px rgba(0, 240, 255, 0.95), inset 0 0 30px rgba(0, 240, 255, 0.45);
+      animation: pulseBlue 0.2s infinite alternate;
+    }
+
+    @keyframes pulseRed {
+      from { border-color: rgba(255, 42, 95, 0.7); transform: scale(0.99); }
+      to { border-color: rgba(255, 42, 95, 1); transform: scale(1.02); }
+    }
+
+    @keyframes pulseBlue {
+      from { border-color: rgba(0, 240, 255, 0.8); box-shadow: 0 0 20px #00f0ff; }
+      to { border-color: rgba(0, 240, 255, 1); box-shadow: 0 0 45px #00f0ff, inset 0 0 25px #00f0ff; transform: scale(1.03); }
+    }
+
+    /* BOSS 1 WINDOW */
+    .polymorph-boss-window {
+      border: 4px solid var(--accent-blue);
+      box-shadow: 0 0 45px rgba(0, 240, 255, 0.9);
+      transition: left 0.15s ease-out, top 0.15s ease-out;
+    }
+
+    /* BOSS 2 WINDOW */
+    .ricochet-boss-window {
+      border: 5px solid var(--accent-purple);
+      box-shadow: 0 0 50px rgba(168, 85, 247, 0.9), inset 0 0 35px rgba(255, 42, 95, 0.6);
+      animation: bossBorderGlow 0.4s infinite alternate;
+    }
+
+    @keyframes bossBorderGlow {
+      0% { border-color: var(--accent-purple); box-shadow: 0 0 40px #a855f7; }
+      100% { border-color: var(--accent-red); box-shadow: 0 0 60px #ff2a5f, 0 0 20px #00f0ff; }
+    }
+
+    /* Hostile Popups Collision Highlight */
+    .win-popup.colliding {
+      border-color: #ff2a5f !important;
+      box-shadow: 0 0 40px rgba(255, 42, 95, 1);
+    }
+
+    .glitch-text { animation: glitchAnim 0.3s infinite; }
+    @keyframes glitchAnim {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(2px, -2px); }
+      60% { transform: translate(-2px, -2px); }
+      80% { transform: translate(2px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .glow-text-red { text-shadow: 0 0 12px rgba(255, 42, 95, 0.9); }
+    .glow-text-blue { text-shadow: 0 0 12px rgba(0, 240, 255, 0.9); }
+    .glow-text-purple { text-shadow: 0 0 12px rgba(168, 85, 247, 0.9); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #00f0ff; border-radius: 4px; }
+
+    /* Celular: placar compacto (antes ele ocupava uns 2/3 da tela e sobrava pouca área de jogo) */
+    @media (max-width: 640px) {
+      #gameHUD { padding: 6px 8px; gap: 6px; border-bottom-width: 2px; }
+      #hudBrand, #hudPlayerBadge, #hudModeTxt { display: none !important; }
+      #hudCounters { gap: 6px; flex: 1 1 auto; }
+      #hudCounters > div { padding: 2px 8px; border-width: 1px; }
+      #hudCounters #hudScore, #hudCounters #hudTime, #hudCounters #hudLevel { font-size: 0.95rem; line-height: 1.3; }
+      #hudInfectionBox { flex: 1 1 140px; width: auto; }
+      #bossHUDBar { flex-basis: 100%; max-width: none; margin: 0; padding: 4px 8px; order: 3; }
+      #gameHUD button { padding: 6px 8px; }
+      #floatingNotice { font-size: 0.8rem; padding: 6px 10px; max-width: 92%; text-align: center; }
+    }
+
+    /* Segurança para fotossensibilidade: sem flashes de tela cheia nem tremor
+       quando o sistema pede menos movimento */
+    @media (prefers-reduced-motion: reduce) {
+      .danger-bg-active,
+      .boss2-strobe-active,
+      .shake-active,
+      .glitch-text,
+      .ricochet-boss-window {
+        animation: none !important;
+      }
+      .danger-bg-active { background-color: rgba(255, 0, 50, 0.15); }
+      .boss2-strobe-active { background-color: rgba(168, 85, 247, 0.2); }
+    }

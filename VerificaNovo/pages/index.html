@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VerificaLinks - Adware Survival</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel ="stylesheet" href="../css/index.css">
+
+</head>
+<body class="h-screen w-screen relative select-none bg-slate-950 text-slate-100 flex flex-col justify-between">
+
+  <!-- Danger Flashing Background Container -->
+  <div id="dangerOverlay" class="absolute inset-0 pointer-events-none z-0"></div>
+
+  <!-- CRT Screen Effect Overlay -->
+  <div class="crt-overlay absolute inset-0 z-40"></div>
+
+  <!-- CANVAS FOR CUSTOM CURSOR POINTER & TRAIL (MAX Z-INDEX: 2147483647 FOR GUARANTEED TOP LAYER VISIBILITY) -->
+  <canvas id="cursorCanvas" class="fixed inset-0 z-[2147483647] pointer-events-none w-full h-full"></canvas>
+
+  <header id="gameHUD" class="relative z-30 bg-slate-900/95 border-b-4 border-cyan-400 p-3 px-6 flex flex-wrap items-center justify-between gap-4 shadow-xl shadow-cyan-950/60">
+    <!-- Brand Title -->
+    <div id="hudBrand" class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-lg bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center text-cyan-400 text-2xl font-bold">
+        <i class="fa-solid fa-shield-halved animate-pulse"></i>
+      </div>
+      <div>
+        <h1 class="font-pixel text-base sm:text-xl text-cyan-400 tracking-wider glow-text-blue">VerificaLinks</h1>
+        <p class="text-xs text-slate-300 font-code font-semibold tracking-wide">ADWARE SURVIVAL OS</p>
+      </div>
+    </div>
+
+    <!-- Active Boss Health HUD Bar -->
+    <div id="bossHUDBar" class="hidden flex-1 max-w-lg bg-slate-950 p-2.5 rounded-lg border-2 border-purple-500 shadow-xl shadow-purple-950/70 flex flex-col gap-1.5 mx-2">
+      <div class="flex justify-between items-center text-xs font-bold text-purple-300">
+        <span id="bossNameTxt" class="glow-text-purple"><i class="fa-solid fa-biohazard text-rose-400 mr-1 animate-spin"></i> BOSS ATIVO</span>
+        <span id="bossLevelTxt" class="text-yellow-400 font-code">SHIELD NODE ACTIVE</span>
+      </div>
+      <!-- Shield Indicators -->
+      <div id="bossShieldContainer" class="flex gap-1.5 h-4 w-full"></div>
+    </div>
+
+    <!-- HUD Counters -->
+    <div id="hudCounters" class="flex items-center gap-4 sm:gap-6 font-code flex-wrap">
+      <!-- Player Badge -->
+      <div id="hudPlayerBadge" class="bg-slate-800/90 px-3.5 py-1.5 rounded-lg border-2 border-slate-600 flex items-center gap-2">
+        <i class="fa-solid fa-user text-cyan-400 text-base"></i>
+        <span id="hudNickname" class="text-slate-100 font-bold text-base">CyberAgent</span>
+      </div>
+
+      <!-- Mode Badge & Level Indicator -->
+      <div id="hudLevelBadge" class="bg-slate-800/90 px-3.5 py-1.5 rounded-lg border-2 border-yellow-500/80 text-center">
+        <span id="hudModeTxt" class="text-yellow-400 text-[10px] block font-bold uppercase tracking-wider">MODO NORMAL (60s)</span>
+        <span id="hudLevel" class="text-yellow-300 font-pixel text-base sm:text-lg">LVL 1</span>
+      </div>
+
+      <!-- Score -->
+      <div class="bg-slate-800/90 px-3.5 py-1.5 rounded-lg border-2 border-slate-600">
+        <span class="text-slate-400 text-xs block font-bold">SCORE</span>
+        <span id="hudScore" class="text-cyan-300 font-bold text-xl">0</span>
+      </div>
+
+      <!-- Survival Timer -->
+      <div class="bg-slate-800/90 px-3.5 py-1.5 rounded-lg border-2 border-slate-600">
+        <span class="text-slate-400 text-xs block font-bold">TEMPO</span>
+        <span id="hudTime" class="text-emerald-400 font-bold text-xl">00:00</span>
+      </div>
+
+      <!-- Infection Gauge -->
+      <div id="hudInfectionBox" class="w-44 sm:w-52 bg-slate-800/90 p-2 rounded-lg border-2 border-slate-600 flex flex-col gap-1">
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-slate-200 font-bold">INFECÇÃO</span>
+          <span id="hudInfectionPercent" class="text-emerald-400 font-bold">0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+          <div id="hudInfectionBar" class="h-full w-0% bg-emerald-500 transition-all duration-200"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex items-center gap-2">
+      <button id="btnHome" onclick="openHomeConfirmModal()" class="p-2.5 bg-rose-950/90 hover:bg-rose-900 text-rose-300 rounded-lg border-2 border-rose-500 transition text-base flex items-center gap-2 font-bold cursor-pointer" title="Voltar ao Menu">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="hidden sm:inline text-xs font-code">MENU</span>
+      </button>
+
+      <button id="btnAudioToggle" onclick="toggleAudio()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border-2 border-slate-600 transition text-base cursor-pointer" title="Alternar Áudio">
+        <i id="audioIcon" class="fa-solid fa-volume-high text-cyan-400"></i>
+      </button>
+      <button id="btnPause" onclick="togglePause()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border-2 border-slate-600 transition text-base cursor-pointer" title="Pausar">
+        <i id="pauseIcon" class="fa-solid fa-pause text-yellow-400"></i>
+      </button>
+      <button id="btnRestart" onclick="restartGame()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border-2 border-slate-600 transition text-base cursor-pointer" title="Reiniciar">
+        <i class="fa-solid fa-rotate-right text-rose-400"></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="playArea" class="relative flex-1 w-full h-full overflow-hidden">
+    <!-- Grid pattern background -->
+    <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#00f0ff_1.5px,transparent_1.5px)] [background-size:30px_30px] pointer-events-none"></div>
+
+    <!-- Floating Notice Feedback -->
+    <div id="floatingNotice" class="absolute top-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-300 bg-slate-900/95 text-cyan-300 border-2 border-cyan-400 px-6 py-3 rounded-lg shadow-2xl text-base sm:text-lg font-code font-bold">
+      Limpeza do VerificaLinks Concluída!
+    </div>
+  </main>
+
+  <div id="startModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+    <div class="max-w-4xl w-full bg-slate-900 border-4 border-cyan-400 rounded-xl p-6 sm:p-8 shadow-2xl shadow-cyan-500/20 relative flex flex-col gap-6 my-auto">
+      
+      <!-- Header -->
+      <div class="text-center border-b-2 border-slate-800 pb-4">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400 text-cyan-300 text-xs sm:text-sm font-bold mb-2">
+          <i class="fa-solid fa-shield-cat text-cyan-400"></i> SISTEMA ANTI-ADWARE v2.5
+        </div>
+        <h2 class="font-pixel text-2xl sm:text-4xl text-cyan-400 glow-text-blue mb-1">VerificaLinks</h2>
+        <p class="text-slate-300 text-sm sm:text-base">Adware Survival - Sobreviva à Infecção do Sistema!</p>
+      </div>
+
+      <!-- Nickname Input -->
+      <div class="flex flex-col gap-1.5">
+        <label for="inputNickname" class="text-xs sm:text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-id-card text-cyan-400"></i> Nome / Nickname do Operador:
+        </label>
+        <div class="relative">
+          <i class="fa-solid fa-terminal absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+          <input type="text" id="inputNickname" maxlength="15" value="CyberAgent" placeholder="Seu Nickname..." 
+                 class="w-full bg-slate-950 border-2 border-slate-700 focus:border-cyan-400 rounded-lg py-2.5 pl-12 pr-4 text-cyan-300 font-code text-base font-bold focus:outline-none transition">
+        </div>
+      </div>
+
+      <!-- MENU TABS -->
+      <div class="flex border-b-2 border-slate-800 gap-2">
+        <button id="tabBtnModes" onclick="switchMenuTab('MODES')" class="px-4 py-2 text-sm font-bold rounded-t-lg border-t-2 border-x-2 border-cyan-400 bg-cyan-950/60 text-cyan-300 cursor-pointer">
+          <i class="fa-solid fa-gamepad mr-1.5"></i> Modos de Jogo
+        </button>
+        <button id="tabBtnTips" onclick="switchMenuTab('TIPS')" class="px-4 py-2 text-sm font-bold rounded-t-lg border-t-2 border-x-2 border-transparent bg-slate-800/40 text-slate-400 hover:text-slate-200 cursor-pointer">
+          <i class="fa-solid fa-lightbulb mr-1.5"></i> Como Jogar & Dicas
+        </button>
+        <button id="tabBtnRecords" onclick="switchMenuTab('RECORDS')" class="px-4 py-2 text-sm font-bold rounded-t-lg border-t-2 border-x-2 border-transparent bg-slate-800/40 text-slate-400 hover:text-slate-200 cursor-pointer">
+          <i class="fa-solid fa-trophy mr-1.5"></i> Histórico de Pontuações
+        </button>
+      </div>
+
+      <!-- TAB 1: GAME MODES -->
+      <div id="tabContentModes" class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Normal Mode -->
+          <div id="cardModeNormal" onclick="selectGameMode('NORMAL')" class="bg-slate-900 border-2 border-cyan-400 p-4 rounded-xl cursor-pointer hover:bg-slate-800/80 transition flex flex-col justify-between relative shadow-lg shadow-cyan-950/40 opacity-100">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 font-bold text-lg flex-shrink-0">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-cyan-300 text-lg">MODO NORMAL</h3>
+                  <span class="bg-cyan-950 text-cyan-300 text-[10px] px-2 py-0.5 rounded border border-cyan-400/50 font-bold">RECOMENDADO</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">Boss Camuflado a cada nível (60s). Boss Chaos no <strong>Lvl 6</strong> e Hyper Boss no <strong>Lvl 12</strong>!</p>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800 text-xs text-cyan-400/90 font-bold flex items-center gap-1">
+              <i class="fa-solid fa-circle-check"></i> 1 Minuto por Nível • Boss Chaos Lvl 6 & 12
+            </div>
+          </div>
+
+          <!-- Infected Mode -->
+          <div id="cardModeInfected" onclick="selectGameMode('INFECTED')" class="bg-slate-950 border-2 border-slate-700 p-4 rounded-xl cursor-pointer hover:bg-slate-800/80 transition flex flex-col justify-between relative opacity-60">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-rose-500/20 border-2 border-rose-400 flex items-center justify-center text-rose-400 font-bold text-lg flex-shrink-0">
+                <i class="fa-solid fa-biohazard"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-rose-400 text-lg">NÍVEL INFECTADO ⚡</h3>
+                  <span class="bg-rose-950 text-rose-300 text-[10px] px-2 py-0.5 rounded border border-rose-500/50 font-bold">HARDCORE</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">Nível e Bosses a cada <strong>20 segundos</strong>. Boss Chaos entra no <strong>Lvl 6+</strong> sem parar!</p>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800 text-xs text-rose-400/90 font-bold flex items-center gap-1">
+              <i class="fa-solid fa-bolt"></i> 20s por Nível • Alta Velocidade & Chaos
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INSTRUCTIONS -->
+      <div id="tabContentTips" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="bg-rose-950/30 border-2 border-rose-500/60 rounded-lg p-3.5 flex gap-3 items-start">
+          <div class="w-10 h-10 rounded-lg border-2 border-rose-500 bg-rose-500/20 flex-shrink-0 flex items-center justify-center text-rose-400 text-lg font-bold">
+            <i class="fa-solid fa-hand"></i>
+          </div>
+          <div>
+            <h4 class="text-rose-400 font-bold text-sm">ESQUIVA DE ADWARES (VERMELHOS)</h4>
+            <p class="text-slate-300 text-xs mt-1">
+              Caixas vermelhas tracejadas avisam onde o anúncio aparecerá. Tire o mouse da área antes da barra acabar: se o anúncio cair em cima do ponteiro, a infecção sobe na hora. Encostar em anúncios abertos também infecta, e esconder o mouse fora da área de jogo não protege!
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-cyan-950/30 border-2 border-cyan-400/60 rounded-lg p-3.5 flex gap-3 items-start">
+          <div class="w-10 h-10 rounded-lg border-2 border-cyan-400 bg-cyan-500/20 flex-shrink-0 flex items-center justify-center text-cyan-300 text-lg font-bold">
+            <i class="fa-solid fa-hand-pointer"></i>
+          </div>
+          <div>
+            <h4 class="text-cyan-300 font-bold text-sm">VERIFICALINKS (AZUIS NA LUTA E BOSS)</h4>
+            <p class="text-slate-300 text-xs mt-1">
+              <strong>CLIQUE SEMPRE!</strong> Caixas azuis aparecem de tempos em tempos, inclusive durante os bosses. Fecham metade dos anúncios, baixam a infecção e causam <strong>dano no boss ativo!</strong> Se o azul expirar, a infecção sobe 20%.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-purple-950/30 border-2 border-purple-500/60 rounded-lg p-3.5 flex gap-3 items-start md:col-span-2">
+          <div class="w-10 h-10 rounded-lg border-2 border-purple-500 bg-purple-500/20 flex-shrink-0 flex items-center justify-center text-purple-300 text-lg font-bold">
+            <i class="fa-solid fa-skull text-rose-400"></i>
+          </div>
+          <div>
+            <h4 class="text-purple-300 font-bold text-sm">ENCONTROS COM BOSSES</h4>
+            <p class="text-slate-300 text-xs mt-1">
+              • <strong>Polymorph Camuflado:</strong> Surge a cada nível. Ao acertar o Shield (ou um azul), TELEPORTA e SPAMA ADWARES!<br>
+              • <strong>Ricochet Chaos (Lvl 6 & 12 / Lvl 6+ Infectado):</strong> Bate nas bordas, solta adwares e ativa strobe. Clicar em caixas azuis deixa o Ricochet lento por alguns segundos!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: RECORDS LOG TABLE -->
+      <div id="tabContentRecords" class="hidden flex flex-col gap-3">
+        <div class="flex justify-between items-center text-xs font-bold text-slate-300">
+          <span>HISTÓRICO RECENTE DE PARTIDAS:</span>
+          <button onclick="clearScoreLog()" class="text-rose-400 hover:text-rose-300 underline font-code cursor-pointer">
+            <i class="fa-solid fa-trash-can mr-1"></i>Limpar Histórico
+          </button>
+        </div>
+
+        <div class="max-h-52 overflow-y-auto border-2 border-slate-700 rounded-lg bg-slate-950/80 p-2">
+          <table class="w-full text-left text-xs font-code">
+            <thead class="text-slate-400 border-b border-slate-800 uppercase">
+              <tr>
+                <th class="p-2">#</th>
+                <th class="p-2">Operador</th>
+                <th class="p-2">Modo</th>
+                <th class="p-2">Sobrevivência</th>
+                <th class="p-2 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardLogTable" class="divide-y divide-slate-800/60 text-slate-200">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <button onclick="startGame()" class="w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-pixel py-4 px-6 rounded-lg font-bold tracking-wider transition shadow-xl shadow-cyan-400/30 transform active:scale-98 flex items-center justify-center gap-3 text-base sm:text-lg cursor-pointer">
+        <i class="fa-solid fa-play"></i> INICIAR SOBREVIVÊNCIA
+      </button>
+      <a href="../modo-xp/pages/index.html" class="w-full mt-3 flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border-2 border-slate-600 hover:border-cyan-400 rounded-lg py-2.5 px-4 text-sm font-bold font-code transition cursor-pointer"><i class="fa-solid fa-right-left text-cyan-400"></i> Trocar para o Modo Windows XP</a>
+    </div>
+  </div>
+
+  <div id="homeConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md hidden">
+    <div class="max-w-md w-full bg-slate-900 border-4 border-rose-500 rounded-xl p-6 shadow-2xl shadow-rose-950/80 text-white font-code relative flex flex-col gap-4">
+      <div class="flex items-center gap-3 border-b-2 border-slate-800 pb-3">
+        <i class="fa-solid fa-triangle-exclamation text-3xl text-rose-400"></i>
+        <div>
+          <h3 class="font-pixel text-base text-rose-400">RETORNAR AO MENU?</h3>
+          <p class="text-xs text-slate-300">A partida em andamento será encerrada.</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-300">Você perderá o progresso da sessão atual se voltar para a tela inicial.</p>
+      <div class="flex gap-3 mt-2">
+        <button onclick="confirmReturnHome()" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-4 rounded-lg text-sm transition cursor-pointer">
+          SIM, SAIR
+        </button>
+        <button onclick="closeHomeConfirmModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-4 rounded-lg text-sm transition border border-slate-600 cursor-pointer">
+          CANCELAR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameOverModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-blue-950/95 backdrop-blur-md hidden">
+    <div class="max-w-2xl w-full bg-blue-950 border-4 border-cyan-400 rounded-xl p-8 shadow-2xl shadow-blue-500/50 text-white font-code relative flex flex-col gap-6">
+      <div class="flex items-center gap-4 border-b-2 border-blue-800 pb-5">
+        <i class="fa-solid fa-skull-crossbones text-5xl text-rose-400 animate-bounce"></i>
+        <div>
+          <h2 class="font-pixel text-xl sm:text-2xl text-rose-400">SYSTEM CRASH (0x000000AD)</h2>
+          <p class="text-sm text-blue-200 mt-1">Infecção por Adware atingiu 100%. O sistema faliu.</p>
+        </div>
+      </div>
+
+      <div class="bg-blue-900/60 border-2 border-blue-700/80 p-5 rounded-lg flex flex-col gap-3 text-base">
+        <div class="flex justify-between items-center border-b border-blue-800 pb-2">
+          <span class="text-blue-300 font-bold">OPERADOR:</span>
+          <span id="goNickname" class="font-bold text-cyan-300 text-lg">Agent</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-blue-800 pb-2">
+          <span class="text-blue-300 font-bold">MODO JOGADO:</span>
+          <span id="goModePlayed" class="font-bold text-yellow-400 text-base">MODO NORMAL</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-blue-800 pb-2">
+          <span class="text-blue-300 font-bold">NÍVEL ALCANÇADO:</span>
+          <span id="goReachedLevel" class="font-pixel text-lg text-yellow-300">NÍVEL 1</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-blue-800 pb-2">
+          <span class="text-blue-300 font-bold">PONTUAÇÃO FINAL:</span>
+          <span id="goScore" class="font-pixel text-xl text-yellow-300">0</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-blue-800 pb-2">
+          <span class="text-blue-300 font-bold">TEMPO DE SOBREVIVÊNCIA:</span>
+          <span id="goTime" class="font-bold text-emerald-400 text-lg">00:00</span>
+        </div>
+      </div>
+
+      <div class="flex gap-4">
+        <button onclick="restartGame()" class="flex-1 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-pixel py-4 px-4 rounded-lg text-sm font-bold transition shadow-lg flex items-center justify-center gap-3 cursor-pointer">
+          <i class="fa-solid fa-rotate-right"></i> TENTAR NOVAMENTE
+        </button>
+        <button onclick="returnToMenu()" class="bg-blue-900 hover:bg-blue-800 text-blue-100 font-pixel py-4 px-6 rounded-lg text-sm transition border-2 border-blue-600 cursor-pointer">
+          MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="../script/index.js"></script>
+
+  </body>
+</html>

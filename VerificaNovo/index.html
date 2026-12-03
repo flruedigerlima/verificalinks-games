@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VerificaLinks - Adware Survival</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root { --fundo: #020617; --painel: #0f172a; --borda: #334155; --texto: #e2e8f0; --suave: #94a3b8; --ciano: #22d3ee; --xp: #245edb; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2rem 1rem; background: radial-gradient(circle at 50% 0%, #0e3a4a 0%, var(--fundo) 60%); color: var(--texto);
+      font-family: 'Fira Code', monospace;
+    }
+    h1 { font-family: 'Press Start 2P', monospace; font-size: clamp(1rem, 4vw, 1.6rem); color: var(--ciano); text-align: center; margin: 0 0 0.75rem; line-height: 1.5; text-shadow: 0 0 12px rgba(34, 211, 238, 0.5); }
+    .sub { color: var(--suave); text-align: center; margin: 0 auto 2.5rem; max-width: 560px; line-height: 1.6; }
+    .modos { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 1.5rem; width: 100%; justify-content: center; }
+    .modo {
+      display: flex; flex-direction: column; gap: 0.9rem; padding: 1.5rem; border-radius: 14px; text-decoration: none; color: inherit;
+      background: var(--painel); border: 3px solid var(--borda); transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .modo:hover, .modo:focus-visible { transform: translateY(-4px); outline: none; }
+    .modo-classico:hover, .modo-classico:focus-visible { border-color: var(--ciano); box-shadow: 0 0 30px rgba(34, 211, 238, 0.25); }
+    .modo-xp:hover, .modo-xp:focus-visible { border-color: #5b8cff; box-shadow: 0 0 30px rgba(91, 140, 255, 0.3); }
+    .previa { height: 120px; border-radius: 8px; display: grid; place-items: center; font-size: 2.5rem; }
+    .modo-classico .previa { background: linear-gradient(135deg, #0b1324, #062a33); border: 2px solid #0e7490; color: var(--ciano); }
+    .modo-xp .previa { background: url('modo-xp/assets/bliss.jpg') center / cover, var(--xp); border: 2px solid #0058e6; }
+    .modo-xp .previa span { background: #ece9d8; color: #0b2a7a; font-family: Tahoma, Verdana, sans-serif; font-size: 0.8rem; font-weight: 700; padding: 0.4rem 0.7rem; border-radius: 4px; border: 2px solid #0058e6; }
+    .modo h2 { margin: 0; font-size: 1.1rem; }
+    .modo-classico h2 { color: var(--ciano); }
+    .modo-xp h2 { color: #8fb3ff; }
+    .modo p { margin: 0; color: var(--suave); font-size: 0.85rem; line-height: 1.6; }
+    .modo ul { margin: 0; padding-left: 1.1rem; color: var(--texto); font-size: 0.8rem; line-height: 1.7; }
+    .jogar { margin-top: auto; text-align: center; font-weight: 700; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; }
+    .modo-classico .jogar { background: var(--ciano); color: #020617; }
+    .modo-xp .jogar { background: linear-gradient(#3a80f3, #1f5fd6); color: #fff; }
+    .rodape { margin-top: 2.5rem; color: var(--suave); font-size: 0.75rem; text-align: center; }
+    @media (max-width: 720px) { .modos { grid-template-columns: minmax(0, 420px); } }
+    @media (prefers-reduced-motion: reduce) { .modo { transition: none; } .modo:hover, .modo:focus-visible { transform: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>VerificaLinks<br>Adware Survival</h1>
+    <p class="sub">Escolha como quer treinar. Cada modo guarda seu próprio histórico de pontuações.</p>
+    <div class="modos">
+      <a class="modo modo-classico" href="pages/index.html">
+        <div class="previa" aria-hidden="true">🛡️</div>
+        <h2>Modo Clássico</h2>
+        <p>Reflexo e atenção: fuja dos anúncios maliciosos e clique nas caixas seguras.</p>
+        <ul>
+          <li>Desvie das áreas vermelhas antes de o anúncio abrir</li>
+          <li>Clique nas caixas azuis do VerificaLinks</li>
+          <li>Chefões a cada nível, com modo Hardcore</li>
+        </ul>
+        <span class="jogar">Jogar o Modo Clássico</span>
+      </a>
+      <a class="modo modo-xp" href="modo-xp/pages/index.html">
+        <div class="previa" aria-hidden="true"><span>Aviso do Sistema</span></div>
+        <h2>Modo Windows XP</h2>
+        <p>Decisão: num desktop retrô cheio de pop-ups, descubra quais são confiáveis e quais são golpe.</p>
+        <ul>
+          <li>Pop-ups bons e ruins aparecem na tela</li>
+          <li>Enfrente o Vírus Hydra aos 45 segundos</li>
+          <li>Modo Infectado para quem quer mais rapidez</li>
+        </ul>
+        <span class="jogar">Jogar o Modo Windows XP</span>
+      </a>
+    </div>
+    <p class="rodape">Projeto VerificaLinks · Dica: na vida real, verifique o link antes de clicar.</p>
+  </main>
+</body>
+</html>
